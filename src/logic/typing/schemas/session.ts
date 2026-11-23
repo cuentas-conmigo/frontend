@@ -7,3 +7,6 @@ export type SigninInput = ZodInput<SigninShape>;
 
 export type SessionShape = typeof SessionSchema.Session;
 export type SessionValues = ZodOutput<SessionShape>;
+
+export type SignupShape = typeof SessionSchema.Signup;
+export type SignupValues = ZodOutput<SignupShape>;

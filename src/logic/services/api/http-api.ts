@@ -2,7 +2,7 @@ import { bare, Http, ServiceError } from "fetchzen";
 import { z } from "zod/mini";
 
 import type { StartPayment } from "~typing/charges";
-import type { Credentials, NewStudent } from "~typing/students";
+import type { Credentials, NewAccount, NewStudent } from "~typing/students";
 import type { Api } from "./api.types";
 
 import { CardSchema } from "~schemas/card";
@@ -20,6 +20,8 @@ const knownCodes = new Set<string>([
 	"duplicate-phone",
 	"invalid-code",
 	"already-joined",
+	"charges-not-approved",
+	"username-taken",
 ]);
 
 const RosterSchema = z.array(WorkshopSchema.RosterEntry);
@@ -129,6 +131,17 @@ export function createHttpApi(
 			return session;
 		},
 		signOut: () => {
+			authorization = undefined;
+		},
+		signUp: async (input: NewAccount) => {
+			const session = await post("/cuenta", input, SessionSchema.Session);
+			authorization = basicAuth(input);
+			return session;
+		},
+		deleteAccount: async () => {
+			await call("DELETE", "/cuenta", async () => {
+				await client.delete("/cuenta", undefined);
+			});
 			authorization = undefined;
 		},
 		getWorkshop: (workshopId) => get(workshop(workshopId), WorkshopSchema.Workshop),

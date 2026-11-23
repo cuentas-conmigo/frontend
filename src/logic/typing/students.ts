@@ -1,4 +1,4 @@
-import type { SessionValues, SigninValues } from "./schemas/session";
+import type { SessionValues, SigninValues, SignupValues } from "./schemas/session";
 import type {
 	HelperValues,
 	NewStudentValues,
@@ -39,6 +39,17 @@ export type Role = SessionValues["role"];
 
 /** A tallerista login, as Amanda's backend checks it (argon2). */
 export type Credentials = SigninValues;
+
+/** The sign-up form as typed: the monthly fee is still text. */
+export type SignupForm = SignupValues;
+
+/** A new instructor account with its first workshop, as the backend takes it. */
+export type NewAccount = Credentials & {
+	name: string;
+	trade: string;
+	workshop: string;
+	monthlyFee: number;
+};
 
 /** The signed-in person. */
 export type Session = SessionValues;

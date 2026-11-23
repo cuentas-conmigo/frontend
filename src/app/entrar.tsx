@@ -107,6 +107,12 @@ export default function SignInScreen() {
 			</form.AppForm>
 			<Button
 				variant="link"
+				icon="account-plus"
+				label={copy.noAccount}
+				onPress={() => router.push("/crear-cuenta")}
+			/>
+			<Button
+				variant="link"
 				icon="human"
 				label={copy.accessible}
 				onPress={() => router.push("/formato")}

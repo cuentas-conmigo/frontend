@@ -90,8 +90,10 @@ const reviewNotes = [
 	"2. Tap Cobrar, pick any student, pick what they pay. The app creates a real CoDi charge of MXN 1 and shows its QR code.",
 	'3. Paying it needs a Mexican bank app, so it is not required for the review. Tap "Pagó en efectivo" to see the receipt without moving money.',
 	'4. "Mis alumnos" lists students and who has paid. "Ajustes de letra y voz" changes text size, contrast and read-aloud.',
+	'5. Anyone who teaches a workshop can create a free account: on the sign-in screen, tap "¿No tienes cuenta? Crea una". New accounts can use every feature. Real CoDi charges are turned on after a short review by our team, to prevent fraud; until then the app explains this and cash payments work.',
+	'6. "Mi cuenta" on the home screen signs out and deletes the account ("Borrar mi cuenta"), with its workshop, students and payment records. Please test deletion with an account you create, so the demo account stays available.',
 	"",
-	"The app does not sell anything: CoDi charges are for in-person workshops, paid bank to bank, so in-app purchase does not apply. Instructor accounts are created by our team, so there is no sign-up or account deletion in the app; people can ask for deletion at the support URL.",
+	"The app does not sell anything: CoDi charges are for in-person workshops, paid bank to bank, so in-app purchase does not apply.",
 ].join("\n");
 
 module.exports = () => ({

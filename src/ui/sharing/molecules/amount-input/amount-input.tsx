@@ -9,22 +9,23 @@ import type { Props } from "./amount-input.proptypes";
 import { useAmountInputStyles } from "./amount-input.styles";
 
 /** Large peso amount, digits only, as on the "Ingresa el monto" screen. */
-export function AmountInput({ value, onChangeText, onBlur, error }: Props) {
+export function AmountInput({ label, value, onChangeText, onBlur, error }: Props) {
 	const styles = useAmountInputStyles();
 	const { colors } = useTheme();
 	const copy = messages.amount;
+	const title = label ?? copy.label;
 
 	return (
 		<View style={[styles.card, error ? styles.invalid : undefined]}>
 			<Text bold tone="mutedForeground" aria-hidden>
-				{copy.label}
+				{title}
 			</Text>
 			<View style={styles.row}>
 				<Text variant="display" aria-hidden>
 					$
 				</Text>
 				<TextInput
-					aria-label={error ? `${copy.label}, en pesos. ${error}` : `${copy.label}, en pesos`}
+					aria-label={error ? `${title}, en pesos. ${error}` : `${title}, en pesos`}
 					value={value}
 					onChangeText={(text) => onChangeText(text.replace(/\D/g, "").slice(0, 6))}
 					onBlur={onBlur}

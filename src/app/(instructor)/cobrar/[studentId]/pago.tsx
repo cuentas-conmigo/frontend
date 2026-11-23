@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useWorkshopId } from "~contexts/session";
 import { PaymentPanel } from "~instructor/organisms/payment-panel";
 import { messages } from "~messages";
+import { ApiError } from "~services/api";
 import { useFeedback } from "~services/feedback";
 import { useFlowNavigation } from "~services/navigation";
 import { Notice } from "~sharing/molecules/notice";
@@ -15,6 +16,9 @@ import { maskPhone } from "~utils/mask-phone";
 import type { PaymentMethod } from "~typing/charges";
 
 import { useChargeChoice, usePayment, useStartPayment, useStudent } from "~queries";
+
+const notApproved = (error: unknown) =>
+	error instanceof ApiError && error.code === "charges-not-approved";
 
 /** Step 3: the QR opens at once; cash and the helper's notice are second choices on the same screen. */
 export default function PayScreen() {
@@ -83,6 +87,17 @@ export default function PayScreen() {
 			: mode === "helper"
 				? helperCharge.isError || helperPayment.isError
 				: qr.isError || qrPayment.isError;
+
+	if (failed && notApproved(mode === "helper" ? helperCharge.error : qr.error)) {
+		return (
+			<ErrorState
+				title={messages.error.notApprovedTitle}
+				hint={messages.error.notApprovedHint}
+				retry={{ label: messages.error.cashInstead, onPress: () => setMode("cash") }}
+				leave={{ label: messages.error.home, onPress: cancel }}
+			/>
+		);
+	}
 
 	if (failed) {
 		return (

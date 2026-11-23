@@ -2,6 +2,7 @@ import type { ChargeOption, Payment, StartPayment } from "~typing/charges";
 import type { CardWorkshopValues } from "~typing/schemas/card";
 import type {
 	Credentials,
+	NewAccount,
 	NewStudent,
 	ReviewEntry,
 	RosterEntry,
@@ -18,6 +19,10 @@ export interface Api {
 	/** Checks the login; later calls carry it until `signOut`. */
 	signIn(credentials: Credentials): Promise<Session>;
 	signOut(): void;
+	/** Creates an instructor account with its first workshop and signs in with it. */
+	signUp(input: NewAccount): Promise<Session>;
+	/** Deletes the signed-in account and everything tied to it, then signs out. */
+	deleteAccount(): Promise<void>;
 	getWorkshop(workshopId: string): Promise<Workshop>;
 	getRoster(workshopId: string): Promise<RosterEntry[]>;
 	getStudent(studentId: string): Promise<StudentProfile>;
@@ -44,7 +49,9 @@ export class ApiError extends Error {
 			| "not-found"
 			| "duplicate-phone"
 			| "invalid-code"
-			| "already-joined",
+			| "already-joined"
+			| "charges-not-approved"
+			| "username-taken",
 		message: string
 	) {
 		super(message);

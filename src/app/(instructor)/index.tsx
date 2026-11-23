@@ -48,6 +48,12 @@ export default function HomeScreen() {
 				label={copy.settings}
 				onPress={() => router.push("/formato")}
 			/>
+			<Button
+				variant="link"
+				icon="account-cog"
+				label={copy.account}
+				onPress={() => router.push("/cuenta")}
+			/>
 		</StepScreen>
 	);
 }

@@ -16,6 +16,9 @@ import type { Api, CardWorkshop } from "./api.types";
 import { customOptionId } from "~typing/charges";
 import { ApiError } from "./api.types";
 
+/** Usernames the sample data already uses, so sign-up can be refused like the backend does. */
+const takenUsernames = new Set(["maria", "rosa"]);
+
 interface MockOptions {
 	/** Simulated network delay per call. */
 	latencyMs?: number;
@@ -23,6 +26,8 @@ interface MockOptions {
 	settleAfterMs?: number;
 	now?: () => number;
 	firstFolio?: number;
+	/** Whether the account may start CoDi charges; the team approves new accounts. */
+	codiApproved?: boolean;
 }
 
 /** In-memory backend seeded with the sample data; every write is visible to later reads. */
@@ -31,6 +36,7 @@ export function createMockApi({
 	settleAfterMs = 4000,
 	now = Date.now,
 	firstFolio = 142,
+	codiApproved = true,
 }: MockOptions = {}): Api {
 	const students = new Map(sampleStudents.map((student) => [student.id, { ...student }]));
 	const subscriptions: Subscription[] = sampleSubscriptions.map((item) => ({ ...item }));
@@ -135,6 +141,12 @@ export function createMockApi({
 			});
 		},
 		signOut: () => undefined,
+		async signUp(input) {
+			if (takenUsernames.has(input.usuario.trim().toLowerCase()))
+				throw new ApiError("username-taken", "That username is already taken");
+			return wait({ name: input.name, role: "instructor", workshopId: instructorWorkshopId });
+		},
+		deleteAccount: () => wait(undefined),
 		async getWorkshop(workshopId) {
 			return wait(workshopOf(workshopId));
 		},
@@ -155,6 +167,8 @@ export function createMockApi({
 			return wait([...chargeOptionsFor(workshopId)]);
 		},
 		async startPayment(input) {
+			if (!codiApproved && input.method !== "cash")
+				throw new ApiError("charges-not-approved", "This account cannot start CoDi charges yet");
 			const number = `A-${String(folio++).padStart(4, "0")}`;
 			const createdAt = new Date(now()).toISOString();
 			const cash = input.method === "cash";

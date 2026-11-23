@@ -1,0 +1,55 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, userEvent } from "@testing-library/react-native";
+import { describe, expect, it, vi } from "vitest";
+import { SessionProvider } from "~contexts/session";
+
+import PayScreen from "../../app/(instructor)/cobrar/[studentId]/pago";
+
+vi.mock("expo-router", () => ({
+	useRouter: () => ({
+		replace: vi.fn(),
+		push: vi.fn(),
+		back: vi.fn(),
+		canGoBack: () => true,
+		dismissTo: vi.fn(),
+	}),
+	useLocalSearchParams: () => ({ studentId: "s-1", cobro: "monthly-2026-12" }),
+}));
+vi.mock("expo-speech", () => ({ speak: vi.fn(), stop: vi.fn(() => Promise.resolve()) }));
+vi.mock("expo-haptics", () => ({
+	notificationAsync: vi.fn(() => Promise.resolve()),
+	NotificationFeedbackType: { Success: "success", Error: "error" },
+}));
+vi.mock("~services/api", async () => {
+	const actual =
+		await vi.importActual<typeof import("~services/api/mock-api")>("~services/api/mock-api");
+	const types =
+		await vi.importActual<typeof import("~services/api/api.types")>("~services/api/api.types");
+	return {
+		...types,
+		api: actual.createMockApi({ latencyMs: 0, settleAfterMs: 60_000, codiApproved: false }),
+	};
+});
+
+describe("Charge step 3 for an account the team has not approved", () => {
+	it("explains the review instead of a network error and offers cash", async () => {
+		const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+		await render(
+			<QueryClientProvider client={client}>
+				<SessionProvider
+					initial={{ name: "María González", role: "instructor", workshopId: "w-tejido" }}
+				>
+					<PayScreen />
+				</SessionProvider>
+			</QueryClientProvider>
+		);
+
+		expect(
+			await screen.findByRole("heading", { name: "Tu cuenta aún no cobra por CoDi" })
+		).toBeOnTheScreen();
+		expect(screen.queryByText("Revisa tu internet. No se cobró nada.")).not.toBeOnTheScreen();
+
+		await userEvent.press(screen.getByRole("button", { name: "Anotar pago en efectivo" }));
+		expect(screen.getByRole("heading", { name: "¿Ya te dio $130?" })).toBeOnTheScreen();
+	});
+});

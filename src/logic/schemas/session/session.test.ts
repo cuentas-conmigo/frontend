@@ -37,3 +37,38 @@ describe("SessionSchema.Session", () => {
 		expect(SessionSchema.Session.safeParse({ name: "María", role: "admin" }).success).toBe(false);
 	});
 });
+
+describe("SessionSchema.Signup", () => {
+	const valid = {
+		name: " Lupe Hernández ",
+		trade: "cerámica",
+		workshop: "Taller de barro",
+		monthlyFee: "150",
+		usuario: " lupita ",
+		clave: "barro-2026",
+	};
+
+	it("takes a complete sign-up and trims the text fields", () => {
+		expect(SessionSchema.Signup.parse(valid)).toEqual({
+			...valid,
+			name: "Lupe Hernández",
+			usuario: "lupita",
+		});
+	});
+
+	it("follows the backend's username and password rules", () => {
+		const refused = (change: Partial<typeof valid>) =>
+			issues(SessionSchema.Signup.safeParse({ ...valid, ...change }));
+
+		expect(refused({ usuario: "lupe h" })).toEqual([
+			"Usa de 3 a 30 letras o números, sin espacios.",
+		]);
+		expect(refused({ usuario: "lu" })).toEqual(["Usa de 3 a 30 letras o números, sin espacios."]);
+		expect(refused({ usuario: "Begoña" })).toEqual([]);
+		expect(refused({ clave: "12345" })).toEqual(["Usa de 6 a 100 caracteres."]);
+		expect(refused({ monthlyFee: "0" })).toEqual(["Escribe una cuota mayor a cero."]);
+		expect(refused({ workshop: "x".repeat(81) })).toEqual([
+			"Escríbelo más corto, hasta 80 letras.",
+		]);
+	});
+});
