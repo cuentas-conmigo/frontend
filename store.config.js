@@ -30,7 +30,7 @@ const spanish = {
 		"",
 		"Los cobros se hacen con CoDi, el sistema de cobros digitales del Banco de México, a través de Pey. El dinero va del banco de quien paga a la cuenta de quien cobra: Cuentas conmigo no lo recibe ni lo guarda, y no guarda datos de tarjetas ni contraseñas del banco.",
 		"",
-		"Las cuentas para quienes dan talleres las crea nuestro equipo. Escríbenos desde la página de ayuda para pedir la tuya.",
+		"Crea tu cuenta gratis desde la app. Para recibir cobros por CoDi, nuestro equipo revisa la cuenta primero; mientras tanto puedes usar todo lo demás y anotar pagos en efectivo.",
 	].join("\n"),
 	keywords: [
 		"cobros",
@@ -63,6 +63,8 @@ const english = {
 		"• Built for older adults: large text, high contrast, big buttons and read-aloud on every screen.",
 		"",
 		"Charges run on CoDi through Pey. Money goes from the payer's bank to the instructor's account; Cuentas conmigo never holds it and stores no card or bank passwords.",
+		"",
+		"Create a free account in the app. Our team reviews an account before it can receive CoDi charges; until then, everything else works, including recording cash payments.",
 		"",
 		"The app is in Spanish and works with Mexican bank accounts.",
 	].join("\n"),
