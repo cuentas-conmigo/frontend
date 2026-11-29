@@ -38,7 +38,7 @@
 				"metadataPath": "./store.config.js"
 			},
 			"android": {
-				"track": "internal",
+				"track": "alpha",
 				"releaseStatus": "draft"
 			}
 		}

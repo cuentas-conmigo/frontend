@@ -1,0 +1,14 @@
+Cuentas conmigo helps people who run workshops collect their students' fees.
+
+• Charge in 3 steps: pick the person, pick what they pay, show a QR code.
+• Students pay from their own bank app with CoDi, Mexico's central bank payment system.
+• A relative who helps them pay gets the charge on their phone.
+• The app marks a fee as paid as soon as the payment arrives.
+• Cash payments are recorded too, with a receipt.
+• Built for older adults: large text, high contrast, big buttons and read-aloud on every screen.
+
+Charges run on CoDi through Pey. Money goes from the payer's bank to the instructor's account; Cuentas conmigo never holds it and stores no card or bank passwords.
+
+Create a free account in the app. Our team reviews an account before it can receive CoDi charges; until then, everything else works, including recording cash payments.
+
+The app is in Spanish and works with Mexican bank accounts.

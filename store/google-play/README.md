@@ -10,7 +10,8 @@ The demo password is never written here: it is `DEMO_CLAVE` in the backend's `in
 |---|---|
 | App icon (512 × 512) | `icon-512.png` |
 | Feature graphic (1024 × 500) | `feature-graphic.png` |
-| Phone screenshots (2 to 8) | `phone/*.png`: the iOS screenshots, padded to 2:1 because Play rejects anything longer |
+| Phone screenshots (2 to 8) | `phone/*.png`: the iOS screenshots, padded to exactly 9:16 (1620 × 2880), the only portrait ratio Play accepts |
+| Full descriptions | `description-es-419.txt`, `description-en-US.txt`, exported from `store.config.js` |
 
 ## Create the app
 
@@ -23,12 +24,12 @@ The demo password is never written here: it is `DEMO_CLAVE` in the backend's `in
 **es-419**
 
 - **Short description (80 max):** Cobra las cuotas de tus talleres con CoDi, con letra grande y voz.
-- **Full description:** the `description` of `spanish` in `store.config.js`.
+- **Full description:** `description-es-419.txt`.
 
 **en-US** (add it under Manage translations)
 
 - **Short description:** Collect your workshop fees with CoDi, with large text and read-aloud.
-- **Full description:** the `description` of `english` in `store.config.js`.
+- **Full description:** `description-en-US.txt`.
 
 **Store settings**
 

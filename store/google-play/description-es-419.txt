@@ -1,0 +1,13 @@
+Cuentas conmigo ayuda a quienes dan talleres a cobrar las cuotas de sus alumnos sin complicaciones.
+
+• Cobra en 3 pasos: eliges a la persona, eliges qué paga y le muestras un código QR.
+• Tu alumno paga desde la app de su banco con CoDi. No tiene que instalar nada.
+• Si un familiar le ayuda a pagar, el cobro le llega directo a su celular.
+• La app sabe cuándo llegó el pago y lo marca como pagado sola.
+• Si te pagan en efectivo, lo anotas y queda el comprobante.
+• Ves de un vistazo quién ya pagó y a quién le falta.
+• Pensada para personas mayores: letra grande, alto contraste, botones grandes y un botón que lee cada pantalla en voz alta.
+
+Los cobros se hacen con CoDi, el sistema de cobros digitales del Banco de México, a través de Pey. El dinero va del banco de quien paga a la cuenta de quien cobra: Cuentas conmigo no lo recibe ni lo guarda, y no guarda datos de tarjetas ni contraseñas del banco.
+
+Crea tu cuenta gratis desde la app. Para recibir cobros por CoDi, nuestro equipo revisa la cuenta primero; mientras tanto puedes usar todo lo demás y anotar pagos en efectivo.
