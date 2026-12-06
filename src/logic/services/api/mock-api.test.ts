@@ -170,4 +170,39 @@ describe("createMockApi", () => {
 		});
 		await expect(api.getEnrollmentCode("w-tejido")).resolves.toBe(next);
 	});
+
+	it("starts with an active sample bank account", async () => {
+		const { api } = setup();
+
+		await expect(api.getBankAccount()).resolves.toMatchObject({
+			hasAccount: true,
+			status: "ACTIVE",
+		});
+	});
+
+	it("saves a CLABE as pending and reports no account when there is none", async () => {
+		const { api } = setup();
+
+		const saved = await api.saveBankAccount({
+			clabe: "012180015826225713",
+			holderName: "DIF Coyoacán",
+		});
+
+		expect(saved).toMatchObject({ hasAccount: true, clabeLast4: "5713", status: "PENDING" });
+		await expect(api.getBankAccount()).resolves.toMatchObject({ clabeLast4: "5713" });
+
+		const empty = createMockApi({ latencyMs: 0, bankAccount: null });
+		await expect(empty.getBankAccount()).resolves.toEqual({ hasAccount: false });
+	});
+
+	it("refuses CoDi charges without an active bank account, but never cash", async () => {
+		const api = createMockApi({ latencyMs: 0, bankAccount: null });
+
+		await expect(api.startPayment({ ...start, method: "qr" })).rejects.toMatchObject({
+			code: "clabe-missing",
+		});
+		await expect(api.startPayment({ ...start, method: "cash" })).resolves.toMatchObject({
+			status: "paid",
+		});
+	});
 });

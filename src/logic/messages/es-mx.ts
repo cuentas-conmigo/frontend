@@ -80,6 +80,38 @@ export const esMx = {
 		confirm: "Sí, borrar mi cuenta",
 		done: "Tu cuenta se borró.",
 		failed: "No se pudo borrar tu cuenta. Revisa tu internet e inténtalo otra vez.",
+		bankAccount: "Cuenta para recibir pagos",
+		bankMissing:
+			"Todavía no hay cuenta para recibir los pagos. Sin ella no se puede cobrar por CoDi.",
+		bankPending: "La cuenta está en revisión con el banco. Puede tardar hasta 5 días hábiles.",
+		bankError: "El banco no aceptó la cuenta. Revisa la CLABE e inténtalo otra vez.",
+		bankActive: (last4: string) => `Los pagos por CoDi llegan a la cuenta •••• ${last4}.`,
+	},
+	bankAccount: {
+		eyebrow: "Cuenta para recibir pagos",
+		title: "¿Dónde llega el dinero?",
+		hint: "Es la cuenta donde caen los pagos por CoDi. Si no la tienes a la mano, pídesela a quien lleva las cuentas del taller.",
+		clabe: "CLABE",
+		clabePlaceholder: "18 dígitos",
+		holder: "Titular de la cuenta",
+		holderPlaceholder: "Nombre como está en el banco",
+		alias: "Nombre corto (opcional)",
+		aliasPlaceholder: "Por ejemplo, Cuenta del taller",
+		submit: "Guardar cuenta",
+		saved: "Guardamos tu cuenta.",
+		failed: "No se pudo guardar la cuenta. Revisa tu internet e inténtalo otra vez.",
+		pending:
+			"La cuenta está en revisión con el banco. Puede tardar hasta 5 días hábiles. Mientras, puedes anotar los pagos en efectivo.",
+		active: (last4: string) => `Los pagos por CoDi llegan a la cuenta •••• ${last4}.`,
+		error:
+			"El banco no aceptó la cuenta. Revisa la CLABE con quien lleva las cuentas e inténtalo otra vez.",
+		missing: "Todavía no hay cuenta. Sin ella no se puede cobrar por CoDi.",
+		missingClabe: "Escribe la CLABE.",
+		invalidClabe: "Revisa la CLABE: son 18 dígitos y el último no coincide.",
+		missingHolder: "Escribe el nombre del titular.",
+		tooLong: "Escríbelo más corto, hasta 80 letras.",
+		aliasTooLong: "Escríbelo más corto, hasta 40 letras.",
+		change: "Cambiar cuenta",
 	},
 	home: {
 		title: (name: string) => `Hola, ${name}`,
@@ -159,6 +191,10 @@ export const esMx = {
 		notApprovedHint:
 			"Estamos revisando tu cuenta. Mientras, anota los pagos en efectivo. No se cobró nada.",
 		cashInstead: "Anotar pago en efectivo",
+		clabeMissingTitle: "Falta la cuenta para recibir el pago",
+		clabeMissingHint:
+			"Los pagos por CoDi necesitan la CLABE de la cuenta donde llega el dinero. Anótala y vuelve a cobrar. No se cobró nada.",
+		clabeMissingAction: "Anotar la CLABE",
 	},
 	students: {
 		eyebrow: "Grupo",

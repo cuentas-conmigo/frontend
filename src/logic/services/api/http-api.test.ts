@@ -172,3 +172,45 @@ describe("createHttpApi", () => {
 		await expect(api.getPayment("pay-1")).rejects.toThrow("Timed out: GET /pagos/pay-1");
 	});
 });
+
+describe("createHttpApi bank account", () => {
+	const account = {
+		hasAccount: true,
+		clabeLast4: "5713",
+		holderName: "DIF Coyoacán",
+		status: "ACTIVE",
+	};
+
+	it("reads the bank account", async () => {
+		const { api, call } = setup(json(200, account));
+
+		await expect(api.getBankAccount()).resolves.toEqual(account);
+		expect(call().url).toBe("https://demo.example.com/v1/cuenta/clabe");
+	});
+
+	it("saves a CLABE with PUT", async () => {
+		const { api, call } = setup(json(200, { ...account, status: "PENDING" }));
+
+		const saved = await api.saveBankAccount({
+			clabe: "012180015826225713",
+			holderName: "DIF Coyoacán",
+		});
+
+		expect(saved.status).toBe("PENDING");
+		expect(call()).toMatchObject({
+			url: "https://demo.example.com/v1/cuenta/clabe",
+			method: "PUT",
+			body: { clabe: "012180015826225713", holderName: "DIF Coyoacán" },
+		});
+	});
+
+	it("reads the backend's clabe-missing code as an ApiError", async () => {
+		const { api } = setup(
+			json(403, { code: "clabe-missing", message: "this account has no active bank account" })
+		);
+
+		await expect(api.startPayment({ ...payment, method: "qr" })).rejects.toMatchObject({
+			code: "clabe-missing",
+		});
+	});
+});

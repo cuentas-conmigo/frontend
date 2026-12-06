@@ -5,6 +5,7 @@ import type { StartPayment } from "~typing/charges";
 import type { Credentials, NewAccount, NewStudent } from "~typing/students";
 import type { Api } from "./api.types";
 
+import { BankAccountSchema } from "~schemas/bank-account";
 import { CardSchema } from "~schemas/card";
 import { PaymentSchema } from "~schemas/payments";
 import { SessionSchema } from "~schemas/session";
@@ -21,6 +22,7 @@ const knownCodes = new Set<string>([
 	"invalid-code",
 	"already-joined",
 	"charges-not-approved",
+	"clabe-missing",
 	"username-taken",
 ]);
 
@@ -113,6 +115,8 @@ export function createHttpApi(
 		call("GET", path, () => client.get(path, { schema }));
 	const post = <S extends z.ZodMiniType>(path: string, body: unknown, schema: S) =>
 		call("POST", path, () => client.post(path, body, { schema }));
+	const put = <S extends z.ZodMiniType>(path: string, body: unknown, schema: S) =>
+		call("PUT", path, () => client.put(path, body, { schema }));
 	const postEmpty = (path: string) =>
 		call("POST", path, async () => {
 			await client.post(path, undefined);
@@ -144,6 +148,8 @@ export function createHttpApi(
 			});
 			authorization = undefined;
 		},
+		getBankAccount: () => get("/cuenta/clabe", BankAccountSchema.BankAccount),
+		saveBankAccount: (input) => put("/cuenta/clabe", input, BankAccountSchema.BankAccount),
 		getWorkshop: (workshopId) => get(workshop(workshopId), WorkshopSchema.Workshop),
 		getRoster: (workshopId) => get(`${workshop(workshopId)}/alumnos`, RosterSchema),
 		getStudent: (studentId) => get(student(studentId), StudentSchema.Profile),
