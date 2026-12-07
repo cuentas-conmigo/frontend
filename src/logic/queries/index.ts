@@ -1,3 +1,4 @@
+export { useBankAccount, useSaveBankAccount } from "./bank-account";
 export { useCard, useJoinWorkshop, useRemovePhoto } from "./card";
 export { keys } from "./keys";
 export { useChargeChoice, useChargeOptions, usePayment, useStartPayment } from "./payments";

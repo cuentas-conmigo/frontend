@@ -10,6 +10,7 @@ import {
 } from "~fixtures/workshops";
 
 import type { CardCharge, Payment } from "~typing/charges";
+import type { BankAccount } from "~typing/schemas/bank-account";
 import type { StudentProfile, Subscription } from "~typing/students";
 import type { Api, CardWorkshop } from "./api.types";
 
@@ -28,6 +29,11 @@ interface MockOptions {
 	firstFolio?: number;
 	/** Whether the account may start CoDi charges; the team approves new accounts. */
 	codiApproved?: boolean;
+	/**
+	 * The bank account CoDi charges go to. Defaults to an active sample account so the
+	 * charge flow works out of the box; pass `null` for an account without one.
+	 */
+	bankAccount?: BankAccount | null;
 }
 
 /** In-memory backend seeded with the sample data; every write is visible to later reads. */
@@ -37,6 +43,7 @@ export function createMockApi({
 	now = Date.now,
 	firstFolio = 142,
 	codiApproved = true,
+	bankAccount: initialBankAccount,
 }: MockOptions = {}): Api {
 	const students = new Map(sampleStudents.map((student) => [student.id, { ...student }]));
 	const subscriptions: Subscription[] = sampleSubscriptions.map((item) => ({ ...item }));
@@ -45,6 +52,16 @@ export function createMockApi({
 	const payments = new Map<string, Payment>();
 	let folio = firstFolio;
 	let ids = 100;
+	/** The account CoDi charges go to; `null` means the instructor has not saved one. */
+	let bankAccount: BankAccount | null =
+		initialBankAccount === undefined
+			? {
+					hasAccount: true,
+					clabeLast4: "5713",
+					holderName: "María González",
+					status: "ACTIVE",
+				}
+			: initialBankAccount;
 
 	const wait = <T>(value: T): Promise<T> =>
 		new Promise((resolve) => setTimeout(() => resolve(value), latencyMs));
@@ -147,6 +164,20 @@ export function createMockApi({
 			return wait({ name: input.name, role: "instructor", workshopId: instructorWorkshopId });
 		},
 		deleteAccount: () => wait(undefined),
+		async getBankAccount() {
+			return wait(bankAccount ?? { hasAccount: false });
+		},
+		async saveBankAccount(input) {
+			// Like the real Pey, the mock leaves the account pending: Banxico takes up to
+			// 5 business days to activate it.
+			bankAccount = {
+				hasAccount: true,
+				clabeLast4: input.clabe.slice(-4),
+				holderName: input.holderName,
+				status: "PENDING",
+			};
+			return wait(bankAccount);
+		},
 		async getWorkshop(workshopId) {
 			return wait(workshopOf(workshopId));
 		},
@@ -169,6 +200,8 @@ export function createMockApi({
 		async startPayment(input) {
 			if (!codiApproved && input.method !== "cash")
 				throw new ApiError("charges-not-approved", "This account cannot start CoDi charges yet");
+			if (input.method !== "cash" && (!bankAccount?.hasAccount || bankAccount.status !== "ACTIVE"))
+				throw new ApiError("clabe-missing", "This account has no active bank account yet");
 			const number = `A-${String(folio++).padStart(4, "0")}`;
 			const createdAt = new Date(now()).toISOString();
 			const cash = input.method === "cash";

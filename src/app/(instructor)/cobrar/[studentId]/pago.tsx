@@ -20,6 +20,9 @@ import { useChargeChoice, usePayment, useStartPayment, useStudent } from "~queri
 const notApproved = (error: unknown) =>
 	error instanceof ApiError && error.code === "charges-not-approved";
 
+const clabeMissing = (error: unknown) =>
+	error instanceof ApiError && error.code === "clabe-missing";
+
 /** Step 3: the QR opens at once; cash and the helper's notice are second choices on the same screen. */
 export default function PayScreen() {
 	const router = useRouter();
@@ -94,6 +97,21 @@ export default function PayScreen() {
 				title={messages.error.notApprovedTitle}
 				hint={messages.error.notApprovedHint}
 				retry={{ label: messages.error.cashInstead, onPress: () => setMode("cash") }}
+				leave={{ label: messages.error.home, onPress: cancel }}
+			/>
+		);
+	}
+
+	if (failed && clabeMissing(mode === "helper" ? helperCharge.error : qr.error)) {
+		return (
+			<ErrorState
+				title={messages.error.clabeMissingTitle}
+				hint={messages.error.clabeMissingHint}
+				retry={{
+					label: messages.error.clabeMissingAction,
+					icon: "bank",
+					onPress: () => router.push("/cuenta/clabe"),
+				}}
 				leave={{ label: messages.error.home, onPress: cancel }}
 			/>
 		);

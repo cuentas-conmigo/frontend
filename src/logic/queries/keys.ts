@@ -8,4 +8,5 @@ export const keys = {
 	card: (studentId: string) => ["card", studentId] as const,
 	review: (workshopId: string) => ["review", workshopId] as const,
 	code: (workshopId: string) => ["enrollment-code", workshopId] as const,
+	bankAccount: () => ["bank-account"] as const,
 };
