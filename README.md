@@ -31,6 +31,15 @@ Agrega librerías con `bunx expo install <paquete>` para que las versiones coinc
 
 ## Publicación
 
+Cada merge a `main` se publica solo cuando pasan lint, TypeScript, pruebas y el build web (`.github/workflows/ci.yml`):
+
+- **Sitio y app web:** arma `site/public/app` y publica el sitio en Cloudflare con Wrangler.
+- **App de las tiendas:** `scripts/release-app.sh` compara la huella nativa (fingerprint) de cada plataforma con los builds de las tiendas. Si un build ya la tiene, manda una actualización por aire al canal `production`. Si no, arma un build nuevo y lo envía a TestFlight y a la prueba cerrada de Play. Un cambio nativo necesita una `version` nueva en `app.json`; si no la tiene, el script se detiene sin publicar nada. Para ver qué haría sin publicar: `DRY_RUN=1 scripts/release-app.sh`.
+- Mandar a revisión una versión nueva en App Store Connect y pasar un build de Play a producción siguen siendo a mano.
+- El entorno `production` de GitHub, que solo `main` puede usar, guarda los secretos `EXPO_TOKEN` y `CLOUDFLARE_API_TOKEN` y la variable `CLOUDFLARE_ACCOUNT_ID`.
+
+A mano:
+
 - Vista previa para Expo Go: `EXPO_NO_DOTENV=1 EXPO_GO_PREVIEW=1 EXPO_PUBLIC_API_URL=https://d331njsh1bdk0b.cloudfront.net bunx eas-cli update --channel preview --environment preview --message "<qué cambió>"`. `EXPO_GO_PREVIEW=1` hace que la versión coincida con Expo Go, y `EXPO_NO_DOTENV=1` evita que `.env.local` entre al paquete.
 - Builds para las tiendas: `bunx eas-cli build --profile production -p ios` o `-p android`, y luego `bunx eas-cli submit -p ios` o `-p android`.
 - Ficha de App Store: `bunx eas-cli metadata:push`, con los textos de `store.config.js`; ese archivo indica qué variables de entorno necesita.
