@@ -3,16 +3,25 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { messages } from "~messages";
 import { api } from "~services/api";
 
+import type { QueryClient } from "@tanstack/react-query";
 import type { ChargeOption, Payment, StartPayment } from "~typing/charges";
 
 import { customOptionId } from "~typing/charges";
 import { keys } from "./keys";
 
-export const useChargeOptions = (workshopId: string) =>
+/** The workshop's charge options; with `studentId`, each says whether that student already paid it. */
+export const useChargeOptions = (workshopId: string, studentId?: string) =>
 	useQuery({
-		queryKey: keys.chargeOptions(workshopId),
-		queryFn: () => api.getChargeOptions(workshopId),
+		queryKey: keys.chargeOptions(workshopId, studentId),
+		queryFn: () => api.getChargeOptions(workshopId, studentId),
 	});
+
+/** After a payment turns paid, the lists that show it ask again. */
+const refreshAfterPaid = (client: QueryClient, payment: Payment) => {
+	client.invalidateQueries({ queryKey: keys.roster(payment.workshopId) });
+	client.invalidateQueries({ queryKey: keys.card(payment.studentId) });
+	client.invalidateQueries({ queryKey: keys.allChargeOptions(payment.workshopId) });
+};
 
 /**
  * The charge picked on "¿Qué paga?": one of the workshop's options, or the amount typed on
@@ -43,16 +52,19 @@ export function useChargeChoice(
 	};
 }
 
-/** Starts a payment and seeds its cache entry, so the waiting screen has it at once. */
+/** Starts a payment and seeds its cache entry, so the waiting screen has it at once; cash is paid already. */
 export function useStartPayment() {
 	const client = useQueryClient();
 	return useMutation({
 		mutationFn: (input: StartPayment) => api.startPayment(input),
-		onSuccess: (payment) => client.setQueryData(keys.payment(payment.id), payment),
+		onSuccess: (payment) => {
+			client.setQueryData(keys.payment(payment.id), payment);
+			if (payment.status === "paid") refreshAfterPaid(client, payment);
+		},
 	});
 }
 
-/** Polls a payment every 2 s until it is paid, then refreshes the roster and the student's card. */
+/** Polls a payment every 2 s until it is paid, then refreshes the roster, the student's card and the charge options. */
 export function usePayment(paymentId: string | undefined, intervalMs = 2000) {
 	const client = useQueryClient();
 	const query = useQuery({
@@ -64,9 +76,7 @@ export function usePayment(paymentId: string | undefined, intervalMs = 2000) {
 	const paid: Payment | undefined = query.data?.status === "paid" ? query.data : undefined;
 
 	useEffect(() => {
-		if (!paid) return;
-		client.invalidateQueries({ queryKey: keys.roster(paid.workshopId) });
-		client.invalidateQueries({ queryKey: keys.card(paid.studentId) });
+		if (paid) refreshAfterPaid(client, paid);
 	}, [client, paid]);
 
 	return query;

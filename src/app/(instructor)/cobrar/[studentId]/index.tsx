@@ -13,7 +13,7 @@ export default function WhatPaysScreen() {
 	const { back, cancel } = useFlowNavigation();
 	const { studentId } = useLocalSearchParams<{ studentId: string }>();
 	const student = useStudent(studentId);
-	const options = useChargeOptions(useWorkshopId());
+	const options = useChargeOptions(useWorkshopId(), studentId);
 	const copy = messages.whatPays;
 
 	if (student.isError)

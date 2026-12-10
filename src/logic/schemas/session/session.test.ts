@@ -44,6 +44,7 @@ describe("SessionSchema.Signup", () => {
 		trade: "cerámica",
 		workshop: "Taller de barro",
 		monthlyFee: "150",
+		enrollmentFee: "0",
 		usuario: " lupita ",
 		clave: "barro-2026",
 	};
@@ -67,6 +68,10 @@ describe("SessionSchema.Signup", () => {
 		expect(refused({ usuario: "Begoña" })).toEqual([]);
 		expect(refused({ clave: "12345" })).toEqual(["Usa de 6 a 100 caracteres."]);
 		expect(refused({ monthlyFee: "0" })).toEqual(["Escribe una cuota mayor a cero."]);
+		expect(refused({ enrollmentFee: "" })).toEqual([
+			"Escribe la inscripción en pesos, o 0 si no cobras.",
+		]);
+		expect(refused({ enrollmentFee: "200" })).toEqual([]);
 		expect(refused({ workshop: "x".repeat(81) })).toEqual([
 			"Escríbelo más corto, hasta 80 letras.",
 		]);

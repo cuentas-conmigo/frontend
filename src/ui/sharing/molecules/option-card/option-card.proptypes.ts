@@ -5,4 +5,6 @@ export interface Props {
 	label: string;
 	detail?: string;
 	onPress: () => void;
+	/** Already taken care of: a check instead of the arrow, and the card can't be tapped. */
+	done?: boolean;
 }

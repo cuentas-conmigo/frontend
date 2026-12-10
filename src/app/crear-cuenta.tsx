@@ -27,12 +27,24 @@ export default function SignUpScreen() {
 		onError: (error) => feedback.error(isTaken(error) ? copy.taken : messages.signIn.offline),
 	});
 	const form = useAppForm({
-		defaultValues: { name: "", trade: "", workshop: "", monthlyFee: "", usuario: "", clave: "" },
+		defaultValues: {
+			name: "",
+			trade: "",
+			workshop: "",
+			monthlyFee: "",
+			enrollmentFee: "",
+			usuario: "",
+			clave: "",
+		},
 		validators: { onBlur: SessionSchema.Signup, onSubmit: SessionSchema.Signup },
 		onSubmit: async ({ value, formApi }) => {
 			const account = SessionSchema.Signup.parse(value);
 			try {
-				await create.mutateAsync({ ...account, monthlyFee: Number(account.monthlyFee) });
+				await create.mutateAsync({
+					...account,
+					monthlyFee: Number(account.monthlyFee),
+					enrollmentFee: Number(account.enrollmentFee),
+				});
 			} catch (error) {
 				if (isTaken(error)) formApi.setFieldMeta("usuario", serverError(copy.taken));
 			}
@@ -69,6 +81,9 @@ export default function SignUpScreen() {
 			</form.AppField>
 			<form.AppField name="monthlyFee">
 				{(field) => <field.AmountField label={copy.fee} />}
+			</form.AppField>
+			<form.AppField name="enrollmentFee">
+				{(field) => <field.AmountField label={copy.enrollmentFee} />}
 			</form.AppField>
 			<form.AppField
 				name="usuario"

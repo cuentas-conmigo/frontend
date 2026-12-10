@@ -11,7 +11,7 @@ import {
 
 import type { CardCharge, Payment } from "~typing/charges";
 import type { BankAccount } from "~typing/schemas/bank-account";
-import type { StudentProfile, Subscription } from "~typing/students";
+import type { StudentProfile, Subscription, WorkshopFees } from "~typing/students";
 import type { Api, CardWorkshop } from "./api.types";
 
 import { customOptionId } from "~typing/charges";
@@ -50,6 +50,8 @@ export function createMockApi({
 	const charges: CardCharge[] = sampleCardCharges.map((item) => ({ ...item }));
 	const codes = new Map(Object.entries(sampleEnrollmentCodes));
 	const payments = new Map<string, Payment>();
+	/** Fees the instructor changed on "Cuotas del taller", over the sample workshops. */
+	const fees = new Map<string, WorkshopFees>();
 	let folio = firstFolio;
 	let ids = 100;
 	/** The account CoDi charges go to; `null` means the instructor has not saved one. */
@@ -69,7 +71,7 @@ export function createMockApi({
 	const workshopOf = (workshopId: string) => {
 		const workshop = sampleWorkshops.find((item) => item.id === workshopId);
 		if (!workshop) throw new ApiError("not-found", `Workshop ${workshopId} not found`);
-		return workshop;
+		return { ...workshop, ...fees.get(workshopId) };
 	};
 
 	const studentOf = (studentId: string): StudentProfile => {
@@ -89,6 +91,11 @@ export function createMockApi({
 				item.studentId === studentId &&
 				item.period === period
 		);
+
+	/** This month's fee is the one charge the mock knows can be paid already, as the roster does. */
+	const alreadyPaid = (workshopId: string, studentId: string, optionId: string) =>
+		optionId.startsWith("monthly") &&
+		monthlyCharge(workshopId, studentId, currentPeriod.id)?.status === "paid";
 
 	const recordPaid = (payment: Payment) => {
 		const paid = { status: "paid" as const, paidAt: payment.paidAt, folio: payment.folio };
@@ -181,6 +188,11 @@ export function createMockApi({
 		async getWorkshop(workshopId) {
 			return wait(workshopOf(workshopId));
 		},
+		async updateFees(workshopId, value) {
+			workshopOf(workshopId);
+			fees.set(workshopId, value);
+			return wait(workshopOf(workshopId));
+		},
 		async getRoster(workshopId) {
 			const roster = subscriptions
 				.filter((item) => item.workshopId === workshopId && item.status === "enrolled")
@@ -194,10 +206,16 @@ export function createMockApi({
 		async getStudent(studentId) {
 			return wait(studentOf(studentId));
 		},
-		async getChargeOptions(workshopId) {
-			return wait([...chargeOptionsFor(workshopId)]);
+		async getChargeOptions(workshopId, studentId) {
+			return wait(
+				chargeOptionsFor(workshopId).map((option) =>
+					studentId ? { ...option, paid: alreadyPaid(workshopId, studentId, option.id) } : option
+				)
+			);
 		},
 		async startPayment(input) {
+			if (alreadyPaid(input.workshopId, input.studentId, input.optionId))
+				throw new ApiError("already-paid", "This student already paid this charge");
 			if (!codiApproved && input.method !== "cash")
 				throw new ApiError("charges-not-approved", "This account cannot start CoDi charges yet");
 			if (input.method !== "cash" && (!bankAccount?.hasAccount || bankAccount.status !== "ACTIVE"))

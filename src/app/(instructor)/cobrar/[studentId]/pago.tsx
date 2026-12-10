@@ -23,6 +23,8 @@ const notApproved = (error: unknown) =>
 const clabeMissing = (error: unknown) =>
 	error instanceof ApiError && error.code === "clabe-missing";
 
+const alreadyPaid = (error: unknown) => error instanceof ApiError && error.code === "already-paid";
+
 /** Step 3: the QR opens at once; cash and the helper's notice are second choices on the same screen. */
 export default function PayScreen() {
 	const router = useRouter();
@@ -90,6 +92,17 @@ export default function PayScreen() {
 			: mode === "helper"
 				? helperCharge.isError || helperPayment.isError
 				: qr.isError || qrPayment.isError;
+
+	if (failed && alreadyPaid({ qr: qr.error, helper: helperCharge.error, cash: cash.error }[mode])) {
+		return (
+			<ErrorState
+				title={messages.error.alreadyPaidTitle}
+				hint={messages.error.alreadyPaidHint}
+				retry={{ label: messages.error.pickAnother, icon: "arrow-left", onPress: back }}
+				leave={{ label: messages.error.home, onPress: cancel }}
+			/>
+		);
+	}
 
 	if (failed && notApproved(mode === "helper" ? helperCharge.error : qr.error)) {
 		return (

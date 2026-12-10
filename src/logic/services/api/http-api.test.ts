@@ -214,3 +214,46 @@ describe("createHttpApi bank account", () => {
 		});
 	});
 });
+
+describe("createHttpApi fees and paid charges", () => {
+	const workshop = {
+		id: "7",
+		name: "Taller de tejido",
+		instructor: "Pili",
+		schedule: "Martes, 10:00",
+		monthlyFee: 20,
+		enrollmentFee: 0,
+		capacity: 12,
+	};
+
+	it("asks for one student's charge options, each saying whether it is paid", async () => {
+		const options = [
+			{ id: "monthly-2026-12", label: "Diciembre", detail: "Mensualidad", amount: 20, paid: true },
+		];
+		const { api, call } = setup(json(200, options));
+
+		await expect(api.getChargeOptions("7", "s 1")).resolves.toEqual(options);
+		expect(call().url).toBe("https://demo.example.com/v1/talleres/7/cobros?alumno=s%201");
+	});
+
+	it("saves both fees with PUT", async () => {
+		const { api, call } = setup(json(200, workshop));
+
+		await expect(api.updateFees("7", { monthlyFee: 20, enrollmentFee: 0 })).resolves.toEqual(
+			workshop
+		);
+		expect(call()).toEqual({
+			url: "https://demo.example.com/v1/talleres/7/cuotas",
+			method: "PUT",
+			body: { monthlyFee: 20, enrollmentFee: 0 },
+		});
+	});
+
+	it("reads the backend's already-paid code as an ApiError", async () => {
+		const { api } = setup(json(409, { code: "already-paid", message: "already paid" }));
+
+		await expect(api.startPayment({ ...payment, method: "cash" })).rejects.toMatchObject({
+			code: "already-paid",
+		});
+	});
+});

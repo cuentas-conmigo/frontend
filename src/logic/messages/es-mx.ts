@@ -53,6 +53,7 @@ export const esMx = {
 		workshop: "Nombre de tu taller",
 		workshopPlaceholder: "Por ejemplo, Taller de tejido",
 		fee: "Cuota mensual",
+		enrollmentFee: "Inscripción anual (0 si no cobras)",
 		username: "Usuario",
 		usernamePlaceholder: "Letras y números, sin espacios",
 		password: "Contraseña",
@@ -65,6 +66,7 @@ export const esMx = {
 		missingWorkshop: "Escribe el nombre de tu taller.",
 		tooLong: "Escríbelo más corto, hasta 80 letras.",
 		invalidFee: "Escribe una cuota mayor a cero.",
+		invalidEnrollmentFee: "Escribe la inscripción en pesos, o 0 si no cobras.",
 		usernameRule: "Usa de 3 a 30 letras o números, sin espacios.",
 		passwordRule: "Usa de 6 a 100 caracteres.",
 		taken: "Ese usuario ya existe. Prueba con otro.",
@@ -81,11 +83,20 @@ export const esMx = {
 		done: "Tu cuenta se borró.",
 		failed: "No se pudo borrar tu cuenta. Revisa tu internet e inténtalo otra vez.",
 		bankAccount: "Cuenta para recibir pagos",
+		fees: "Cuotas del taller",
 		bankMissing:
 			"Todavía no hay cuenta para recibir los pagos. Sin ella no se puede cobrar por CoDi.",
 		bankPending: "La cuenta está en revisión con el banco. Puede tardar hasta 5 días hábiles.",
 		bankError: "El banco no aceptó la cuenta. Revisa la CLABE e inténtalo otra vez.",
 		bankActive: (last4: string) => `Los pagos por CoDi llegan a la cuenta •••• ${last4}.`,
+	},
+	fees: {
+		eyebrow: "Cuotas del taller",
+		title: "¿Cuánto cobras?",
+		hint: "Los cobros nuevos usan estas cantidades. Los pagos que ya se hicieron no cambian.",
+		submit: "Guardar cuotas",
+		saved: "Guardamos las cuotas.",
+		failed: "No se pudieron guardar las cuotas. Revisa tu internet e inténtalo otra vez.",
 	},
 	bankAccount: {
 		eyebrow: "Cuenta para recibir pagos",
@@ -137,6 +148,7 @@ export const esMx = {
 		title: (name: string) => `¿Qué paga ${name}?`,
 		hint: "Elige un cobro.",
 		other: { label: "Otro monto", detail: "Tú escribes cuánto" },
+		paid: "Ya pagó",
 	},
 	amount: {
 		eyebrow: "Monto",
@@ -195,6 +207,9 @@ export const esMx = {
 		clabeMissingHint:
 			"Los pagos por CoDi necesitan la CLABE de la cuenta donde llega el dinero. Anótala y vuelve a cobrar. No se cobró nada.",
 		clabeMissingAction: "Anotar la CLABE",
+		alreadyPaidTitle: "Este cobro ya está pagado",
+		alreadyPaidHint: "Ya se había pagado antes. No se cobró nada otra vez.",
+		pickAnother: "Elegir otro cobro",
 	},
 	students: {
 		eyebrow: "Grupo",

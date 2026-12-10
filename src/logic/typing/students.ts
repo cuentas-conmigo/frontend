@@ -49,7 +49,15 @@ export type NewAccount = Credentials & {
 	trade: string;
 	workshop: string;
 	monthlyFee: number;
+	/** Annual inscription in MXN; 0 means none. */
+	enrollmentFee: number;
 };
+
+/** A workshop's two fees, as the backend takes them. */
+export interface WorkshopFees {
+	monthlyFee: number;
+	enrollmentFee: number;
+}
 
 /** The signed-in person. */
 export type Session = SessionValues;

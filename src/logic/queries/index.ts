@@ -9,5 +9,6 @@ export {
 	useReviewList,
 	useRoster,
 	useStudent,
+	useUpdateFees,
 	useWorkshop,
 } from "./workshops";

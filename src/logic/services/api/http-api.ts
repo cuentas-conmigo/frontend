@@ -23,6 +23,7 @@ const knownCodes = new Set<string>([
 	"already-joined",
 	"charges-not-approved",
 	"clabe-missing",
+	"already-paid",
 	"username-taken",
 ]);
 
@@ -151,9 +152,15 @@ export function createHttpApi(
 		getBankAccount: () => get("/cuenta/clabe", BankAccountSchema.BankAccount),
 		saveBankAccount: (input) => put("/cuenta/clabe", input, BankAccountSchema.BankAccount),
 		getWorkshop: (workshopId) => get(workshop(workshopId), WorkshopSchema.Workshop),
+		updateFees: (workshopId, fees) =>
+			put(`${workshop(workshopId)}/cuotas`, fees, WorkshopSchema.Workshop),
 		getRoster: (workshopId) => get(`${workshop(workshopId)}/alumnos`, RosterSchema),
 		getStudent: (studentId) => get(student(studentId), StudentSchema.Profile),
-		getChargeOptions: (workshopId) => get(`${workshop(workshopId)}/cobros`, ChargeOptionsSchema),
+		getChargeOptions: (workshopId, studentId) =>
+			get(
+				`${workshop(workshopId)}/cobros${studentId ? `?alumno=${id(studentId)}` : ""}`,
+				ChargeOptionsSchema
+			),
 		startPayment: (input: StartPayment) => post("/pagos/cobrar", input, PaymentSchema.Payment),
 		getPayment: (paymentId) => get(`/pagos/${id(paymentId)}`, PaymentSchema.Payment),
 		getCard: (studentId) => get(`${student(studentId)}/tarjeta`, CardsSchema),

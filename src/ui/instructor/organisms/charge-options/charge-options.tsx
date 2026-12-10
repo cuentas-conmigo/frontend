@@ -17,7 +17,7 @@ const iconFor = (id: string): IconName => {
 	return "calendar";
 };
 
-/** What the person can pay right now, at most four choices counting "Otro monto". */
+/** What the person can pay right now, at most four choices counting "Otro monto"; paid ones can't be picked. */
 export function ChargeOptions({ options, onSelect, onCustom }: Props) {
 	const styles = useStyles();
 	const shown = options.slice(0, onCustom ? maxChoices - 1 : maxChoices);
@@ -29,7 +29,8 @@ export function ChargeOptions({ options, onSelect, onCustom }: Props) {
 					key={option.id}
 					icon={iconFor(option.id)}
 					label={option.label}
-					detail={`${option.detail} · ${formatMoney(option.amount)}`}
+					detail={`${option.paid ? messages.whatPays.paid : option.detail} · ${formatMoney(option.amount)}`}
+					done={option.paid}
 					onPress={() => onSelect(option)}
 				/>
 			))}

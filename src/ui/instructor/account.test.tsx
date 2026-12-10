@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import type { Session } from "~typing/students";
 
 import DeleteAccountScreen from "../../app/(instructor)/cuenta/borrar";
+import FeesScreen from "../../app/(instructor)/cuenta/cuotas";
 import SignUpScreen from "../../app/crear-cuenta";
 
 const router = vi.hoisted(() => ({
@@ -73,6 +74,11 @@ describe("Sign-up", () => {
 		expect(
 			screen.getByLabelText("Cuota mensual, en pesos. Escribe una cuota mayor a cero.")
 		).toBeOnTheScreen();
+		expect(
+			screen.getByLabelText(
+				"Inscripción anual (0 si no cobras), en pesos. Escribe la inscripción en pesos, o 0 si no cobras."
+			)
+		).toBeOnTheScreen();
 		expect(screen.getByLabelText("Contraseña. Usa de 6 a 100 caracteres.")).toBeOnTheScreen();
 		expect(screen.getByText("Sin sesión")).toBeOnTheScreen();
 	});
@@ -84,6 +90,10 @@ describe("Sign-up", () => {
 		await userEvent.type(screen.getByLabelText("¿Qué enseñas?"), "cerámica");
 		await userEvent.type(screen.getByLabelText("Nombre de tu taller"), "Taller de barro");
 		await userEvent.type(screen.getByLabelText("Cuota mensual, en pesos"), "150");
+		await userEvent.type(
+			screen.getByLabelText("Inscripción anual (0 si no cobras), en pesos"),
+			"200"
+		);
 		await userEvent.type(screen.getByLabelText("Usuario"), "maria");
 		await userEvent.type(screen.getByLabelText("Contraseña"), "barro-2026");
 		await userEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
@@ -125,5 +135,42 @@ describe("Deleting the account", () => {
 		await userEvent.press(screen.getByRole("button", { name: "Sí, borrar mi cuenta" }));
 
 		expect(await screen.findByText("Sin sesión")).toBeOnTheScreen();
+	});
+});
+
+describe("Cuotas del taller", () => {
+	const instructor: Session = {
+		name: "María González",
+		role: "instructor",
+		workshopId: "w-tejido",
+	};
+
+	it("shows the workshop's fees and saves new ones", async () => {
+		await show(<FeesScreen />, instructor);
+
+		const monthly = await screen.findByLabelText("Cuota mensual, en pesos");
+		expect(monthly).toHaveDisplayValue("130");
+		await userEvent.clear(monthly);
+		await userEvent.type(monthly, "20");
+		const enrollment = screen.getByLabelText("Inscripción anual (0 si no cobras), en pesos");
+		await userEvent.clear(enrollment);
+		await userEvent.type(enrollment, "50");
+		await userEvent.press(screen.getByRole("button", { name: "Guardar cuotas" }));
+
+		await vi.waitFor(() => expect(router.back).toHaveBeenCalled());
+	});
+
+	it("asks for a monthly fee above zero", async () => {
+		await show(<FeesScreen />, instructor);
+
+		const monthly = await screen.findByLabelText("Cuota mensual, en pesos");
+		await userEvent.clear(monthly);
+		await userEvent.type(monthly, "0");
+		await userEvent.press(screen.getByRole("button", { name: "Guardar cuotas" }));
+
+		expect(
+			await screen.findByLabelText("Cuota mensual, en pesos. Escribe una cuota mayor a cero.")
+		).toBeOnTheScreen();
+		expect(router.back).not.toHaveBeenCalled();
 	});
 });

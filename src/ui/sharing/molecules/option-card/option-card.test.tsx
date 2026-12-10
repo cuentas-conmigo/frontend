@@ -33,4 +33,14 @@ describe("OptionCard", () => {
 
 		expect(onPress).toHaveBeenCalledTimes(1);
 	});
+
+	it("is disabled once done", async () => {
+		const onPress = vi.fn();
+		await render(<OptionCard icon="cash" label="Diciembre" onPress={onPress} done />);
+
+		const card = screen.getByRole("button", { name: "Diciembre" });
+		expect(card).toBeDisabled();
+		await userEvent.press(card);
+		expect(onPress).not.toHaveBeenCalled();
+	});
 });

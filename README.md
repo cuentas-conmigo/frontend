@@ -4,7 +4,7 @@ App para que quienes dan talleres a personas mayores cobren sus cuotas con CoDi 
 
 ## Pruébala en el navegador
 
-Abre [cuentasconmigo.tuentyfaiv.com/app](https://cuentasconmigo.tuentyfaiv.com/app) en el celular o la computadora y entra con la cuenta de tallerista que el equipo te comparta. No necesitas instalar nada. Los cobros son reales: MXN 1 cada uno, se pagan desde la app de tu banco con CoDi y no se reembolsan.
+Abre [cuentasconmigo.tuentyfaiv.com/app](https://cuentasconmigo.tuentyfaiv.com/app) en el celular o la computadora y entra con la cuenta de tallerista que el equipo te comparta. No necesitas instalar nada. Los cobros por CoDi son reales, por la cantidad que elijas, se pagan desde la app de tu banco y no se reembolsan. Para probar con poco dinero, usa «Otro monto».
 
 ## Pruébala con Expo Go
 
@@ -13,7 +13,7 @@ Mientras la app está en revisión en App Store y Play Store:
 1. Pide a quien administra el proyecto que te invite a la organización `cuentas-conmigo` en [expo.dev](https://expo.dev), y acepta la invitación desde tu correo.
 2. Instala **Expo Go** desde App Store o Google Play e inicia sesión con esa misma cuenta de Expo. Expo Go solo abre las vistas previas del proyecto para miembros de la organización.
 3. En [expo.dev/accounts/cuentas-conmigo/projects/cuentasconmigo](https://expo.dev/accounts/cuentas-conmigo/projects/cuentasconmigo), entra a **Updates**, abre la actualización más reciente de la rama `preview`, toca **Preview** y escanea el código QR. En iPhone, escanéalo con la app Cámara.
-4. Entra con la cuenta de tallerista que el equipo te comparta. Los pagos son reales: MXN 1 cada uno y no se reembolsan.
+4. Entra con la cuenta de tallerista que el equipo te comparta. Los pagos por CoDi son reales, por la cantidad que elijas, y no se reembolsan. Para probar con poco dinero, usa «Otro monto».
 
 ## Desarrollo
 

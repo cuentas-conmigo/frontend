@@ -47,4 +47,15 @@ describe("ChargeOptions", () => {
 
 		expect(onSelect).toHaveBeenCalledWith(diciembre);
 	});
+
+	it("shows a paid charge as paid and does not let it be picked again", async () => {
+		const onSelect = vi.fn();
+		const paid = { ...option("monthly-1", "Diciembre", 130), paid: true };
+		await render(<ChargeOptions options={[paid]} onSelect={onSelect} />);
+
+		const card = screen.getByRole("button", { name: "Diciembre, Ya pagó · $130" });
+		expect(card).toBeDisabled();
+		await userEvent.press(card);
+		expect(onSelect).not.toHaveBeenCalled();
+	});
 });

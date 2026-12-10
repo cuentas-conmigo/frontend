@@ -205,4 +205,33 @@ describe("createMockApi", () => {
 			status: "paid",
 		});
 	});
+
+	it("marks a paid month and refuses to charge it again, in any way", async () => {
+		const { api } = setup();
+
+		await expect(api.getChargeOptions("w-tejido", "s-1")).resolves.toContainEqual(
+			expect.objectContaining({ id: "monthly-2026-12", paid: false })
+		);
+		await api.startPayment({ ...start, method: "cash" });
+
+		await expect(api.getChargeOptions("w-tejido", "s-1")).resolves.toContainEqual(
+			expect.objectContaining({ id: "monthly-2026-12", paid: true })
+		);
+		for (const method of ["qr", "cash"] as const) {
+			await expect(api.startPayment({ ...start, method })).rejects.toMatchObject({
+				code: "already-paid",
+			});
+		}
+	});
+
+	it("keeps the fees set on Cuotas del taller", async () => {
+		const { api } = setup();
+
+		await api.updateFees("w-tejido", { monthlyFee: 20, enrollmentFee: 0 });
+
+		await expect(api.getWorkshop("w-tejido")).resolves.toMatchObject({
+			monthlyFee: 20,
+			enrollmentFee: 0,
+		});
+	});
 });

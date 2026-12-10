@@ -10,6 +10,7 @@ import type {
 	Session,
 	StudentProfile,
 	Workshop,
+	WorkshopFees,
 } from "~typing/students";
 
 /** A workshop on a student's card with its charges, newest first. */
@@ -29,9 +30,12 @@ export interface Api {
 	/** Saves the CLABE and registers it with Pey; returns the account with its status. */
 	saveBankAccount(input: SaveBankAccount): Promise<BankAccount>;
 	getWorkshop(workshopId: string): Promise<Workshop>;
+	/** Sets the workshop's monthly fee and annual inscription; returns the workshop with them. */
+	updateFees(workshopId: string, fees: WorkshopFees): Promise<Workshop>;
 	getRoster(workshopId: string): Promise<RosterEntry[]>;
 	getStudent(studentId: string): Promise<StudentProfile>;
-	getChargeOptions(workshopId: string): Promise<ChargeOption[]>;
+	/** With `studentId`, each option says whether that student already paid it. */
+	getChargeOptions(workshopId: string, studentId?: string): Promise<ChargeOption[]>;
 	startPayment(input: StartPayment): Promise<Payment>;
 	getPayment(paymentId: string): Promise<Payment>;
 	getCard(studentId: string): Promise<CardWorkshop[]>;
@@ -57,6 +61,7 @@ export class ApiError extends Error {
 			| "already-joined"
 			| "charges-not-approved"
 			| "clabe-missing"
+			| "already-paid"
 			| "username-taken",
 		message: string
 	) {

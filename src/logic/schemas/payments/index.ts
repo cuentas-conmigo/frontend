@@ -13,6 +13,8 @@ export const PaymentSchema = {
 		label: z.string(),
 		detail: z.string(),
 		amount: z.number(),
+		/** The student asked about already paid it; only when the options were read for one student. */
+		paid: optional(z.boolean()),
 	}),
 	Charge: z.object({
 		workshopId: z.string(),

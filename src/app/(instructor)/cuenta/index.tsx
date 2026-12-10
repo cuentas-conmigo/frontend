@@ -10,7 +10,7 @@ import { StepScreen } from "~sharing/organisms/step-screen";
 
 import { useBankAccount, useWorkshop } from "~queries";
 
-/** The instructor's account: sign out, the bank account CoDi charges go to, or delete it. */
+/** The instructor's account: sign out, the workshop's fees, the bank account CoDi charges go to, or delete it. */
 export default function AccountScreen() {
 	const router = useRouter();
 	const client = useQueryClient();
@@ -53,6 +53,12 @@ export default function AccountScreen() {
 			{bankAccount.data && !bankAccount.data.hasAccount && (
 				<Notice icon="bank" tone="warning" text={copy.bankMissing} />
 			)}
+			<Button
+				variant="link"
+				icon="cash-multiple"
+				label={copy.fees}
+				onPress={() => router.push("/cuenta/cuotas")}
+			/>
 			<Button
 				variant="link"
 				icon="bank"

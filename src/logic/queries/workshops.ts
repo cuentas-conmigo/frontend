@@ -1,12 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "~services/api";
 
-import type { NewStudent } from "~typing/students";
+import type { NewStudent, WorkshopFees } from "~typing/students";
 
 import { keys } from "./keys";
 
 export const useWorkshop = (workshopId: string) =>
 	useQuery({ queryKey: keys.workshop(workshopId), queryFn: () => api.getWorkshop(workshopId) });
+
+/** Saves both fees; the workshop and its charge options show them at once. */
+export function useUpdateFees(workshopId: string) {
+	const client = useQueryClient();
+	return useMutation({
+		mutationFn: (fees: WorkshopFees) => api.updateFees(workshopId, fees),
+		onSuccess: (workshop) => {
+			client.setQueryData(keys.workshop(workshopId), workshop);
+			client.invalidateQueries({ queryKey: keys.allChargeOptions(workshopId) });
+		},
+	});
+}
 
 export const useRoster = (workshopId: string) =>
 	useQuery({ queryKey: keys.roster(workshopId), queryFn: () => api.getRoster(workshopId) });

@@ -3,7 +3,10 @@ export const keys = {
 	workshop: (workshopId: string) => ["workshop", workshopId] as const,
 	roster: (workshopId: string) => ["roster", workshopId] as const,
 	student: (studentId: string) => ["student", studentId] as const,
-	chargeOptions: (workshopId: string) => ["charge-options", workshopId] as const,
+	/** Every charge-options read of a workshop, with or without a student. */
+	allChargeOptions: (workshopId: string) => ["charge-options", workshopId] as const,
+	chargeOptions: (workshopId: string, studentId = "") =>
+		["charge-options", workshopId, studentId] as const,
 	payment: (paymentId: string) => ["payment", paymentId] as const,
 	card: (studentId: string) => ["card", studentId] as const,
 	review: (workshopId: string) => ["review", workshopId] as const,

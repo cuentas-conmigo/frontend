@@ -23,6 +23,9 @@ export const SessionSchema = {
 		monthlyFee: z
 			.string()
 			.check(z.refine((value) => /^\d+$/.test(value) && Number(value) > 0, signUp.invalidFee)),
+		enrollmentFee: z
+			.string()
+			.check(z.refine((value) => /^\d+$/.test(value), signUp.invalidEnrollmentFee)),
 		usuario: z.string().check(
 			z.trim(),
 			z.refine((value) => /^[\p{L}\p{N}]{3,30}$/u.test(value), signUp.usernameRule)

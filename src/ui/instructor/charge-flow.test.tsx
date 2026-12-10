@@ -34,8 +34,8 @@ vi.mock("~services/api", async () => {
 });
 
 /** Renders step 3 for a student, as the router would with `/cobrar/{studentId}/pago?cobro=…`. */
-async function openPayment(studentId: string) {
-	navigation.params = { studentId, cobro: "monthly-2026-12" };
+async function renderPayment(studentId: string, cobro: string) {
+	navigation.params = { studentId, cobro };
 	const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 	await render(
 		<QueryClientProvider client={client}>
@@ -46,8 +46,16 @@ async function openPayment(studentId: string) {
 			</SessionProvider>
 		</QueryClientProvider>
 	);
+}
+
+/** Step 3 open on its QR; December's fee unless another charge is given. */
+async function openPayment(studentId: string, cobro = "monthly-2026-12") {
+	await renderPayment(studentId, cobro);
 	await screen.findByRole("img", { name: "Código de ejemplo, no es CoDi" });
 }
+
+/** A charge that is never paid yet in the sample data, for tests about the screen itself. */
+const twoMonths = "months-2026-12-2027-01";
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -83,7 +91,7 @@ describe("Charge step 3", () => {
 	});
 
 	it("notifies the helper without leaving the step", async () => {
-		await openPayment("s-1");
+		await openPayment("s-1", twoMonths);
 
 		await userEvent.press(screen.getByRole("button", { name: "Mejor avisarle a Lucía" }));
 
@@ -93,8 +101,18 @@ describe("Charge step 3", () => {
 	});
 
 	it("hides the helper choice when the student has none", async () => {
-		await openPayment("s-2");
+		await openPayment("s-2", twoMonths);
 
 		expect(screen.queryByRole("button", { name: /Mejor avisarle/ })).toBeNull();
+	});
+
+	it("says a month is already paid instead of charging it again", async () => {
+		await renderPayment("s-2", "monthly-2026-12");
+
+		expect(
+			await screen.findByRole("heading", { name: "Este cobro ya está pagado" })
+		).toBeOnTheScreen();
+		expect(screen.queryByRole("img", { name: "Código de ejemplo, no es CoDi" })).toBeNull();
+		expect(screen.getByRole("button", { name: "Elegir otro cobro" })).toBeOnTheScreen();
 	});
 });
