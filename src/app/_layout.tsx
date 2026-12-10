@@ -8,6 +8,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { PreferencesProvider } from "~contexts/preferences";
 import { SessionProvider } from "~contexts/session";
 import { ThemeProvider, useTheme } from "~contexts/theme";
+import { useLaunchUpdate } from "~services/updates";
 
 import { createQueryClient } from "~queries";
 
@@ -29,7 +30,8 @@ function ThemedStack() {
 export default function RootLayout() {
 	const [client] = useState(createQueryClient);
 	const [loaded, error] = useFonts({ Inter_400Regular, Inter_600SemiBold });
-	const ready = loaded || Boolean(error);
+	const updateChecked = useLaunchUpdate();
+	const ready = (loaded || Boolean(error)) && updateChecked;
 
 	useEffect(() => {
 		if (ready) SplashScreen.hideAsync();
